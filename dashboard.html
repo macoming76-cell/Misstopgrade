@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>📊 Miss Topgrade Dashboard</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(135deg, #fff, #fceef7);
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      color: #e84393;
+      font-size: 34px;
+      margin-bottom: 20px;
+    }
+
+    .logout-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .logout-bar span {
+      font-weight: bold;
+      color: #333;
+    }
+
+    .chart-container {
+      width: 90%;
+      max-width: 900px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: auto !important;
+    }
+
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #dc3545;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📊 Miss Topgrade Dashboard</h1>
+
+  <!-- Logout bar -->
+  <div class="logout-bar">
+    <span id="welcomeUser"></span>
+    <button onclick="logout()">🚪 Logout</button>
+  </div>
+
+  <div class="chart-container">
+    <h3 style="text-align:center;">Stock Overview</h3>
+    <canvas id="stockChart"></canvas>
+  </div>
+
+  <div class="chart-container">
+    <h3 style="text-align:center;">Category Breakdown</h3>
+    <canvas id="categoryChart"></canvas>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    // 🔒 Firebase Config (same as in index.html)
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // Protect this page
+    auth.onAuthStateChanged(user => {
+      if (!user) {
+        alert("⚠️ Please login first.");
+        window.location.href = "login.html";
+      } else {
+        if (document.getElementById("welcomeUser")) {
+          document.getElementById("welcomeUser").textContent = "👋 Welcome, " + (user.displayName || user.email);
+        }
+      }
+    });
+
+    // Logout
+    function logout() {
+      auth.signOut().then(() => {
+        alert("👋 You have logged out.");
+        window.location.href = "login.html";
+      });
+    }
+
+    // Example charts (replace with real data later)
+    const ctx1 = document.getElementById("stockChart").getContext("2d");
+    new Chart(ctx1, {
+      type: "bar",
+      data: {
+        labels: ["Perfumes", "Watch", "Bag", "Abroad Box", "Dishwashing Liquid"],
+        datasets: [{
+          label: "Stock Count",
+          data: [120, 50, 75, 30, 200],
+          backgroundColor: ["#e84393","#007bff","#28a745","#fd7e14","#6f42c1"]
+        }]
+      }
+    });
+
+    const ctx2 = document.getElementById("categoryChart").getContext("2d");
+    new Chart(ctx2, {
+      type: "pie",
+      data: {
+        labels: ["Perfumes", "Watch", "Bag", "Abroad Box", "Dishwashing Liquid"],
+        datasets: [{
+          data: [120, 50, 75, 30, 200],
+          backgroundColor: ["#e84393","#007bff","#28a745","#fd7e14","#6f42c1"]
+        }]
+      }
+    });
+  </script>
+</body>
+</html>
